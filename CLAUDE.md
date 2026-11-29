@@ -31,7 +31,8 @@ This is a **single-page portfolio site**. Everything renders on one route:
 
 - `src/app/layout.tsx` — root layout, loads the Inter font via `next/font/google` as `--font-body`, sets metadata.
 - `src/app/page.tsx` — the entire page. `"use client"` at the top; composes every section (`Hero`, `Work`/`Projects`, `About`, `Now`, `Playground`, `Contact`) inside one `<main>`, wires up active-nav-section tracking via `IntersectionObserver`, and manages the open/closed project-modal state.
-- `src/components/*.tsx` — one file per page section (not per UI primitive). There is no `components/ui/`, `components/features/`, `hooks/`, `lib/`, or `types/` split — everything for a section (types, hardcoded content arrays, subcomponents, the exported section component) lives together in that section's file. Follow this pattern; don't invent the nested structure unless the user asks to restructure.
+- `src/components/*.tsx` — one file per page section (not per UI primitive). There is no `components/ui/`, `components/features/`, `hooks/`, or `types/` split — everything for a section (types, hardcoded content arrays, subcomponents, the exported section component) lives together in that section's file. Follow this pattern; don't invent the nested structure unless the user asks to restructure.
+- `src/lib/` holds small cross-section constants only (e.g. `constants.ts` for the résumé URL) — not a general utils/wrapper directory.
 
 **Every component is a Client Component** (`"use client"` at the top of every file in `src/components/`). This is not a "default to Server Components" codebase — nav highlighting, the custom cursor, reveal-on-scroll, and the project modal all need browser APIs and interactivity. Don't fight this by trying to introduce Server Components/Suspense boundaries unless asked.
 
