@@ -1,16 +1,17 @@
 "use client";
 
-import { useState, useEffect, useRef, useReducer } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Reveal } from "@/components/Cursor";
 
 const COLS = 56;
 const ROWS = 22;
 const CHARS = " ·:+*#%@".split("");
+const TICK_MS = 60;
 
 export function Playground() {
   const ref = useRef<HTMLDivElement>(null);
   const [mouse, setMouse] = useState({ x: -100, y: -100 });
-  const [, forceUpdate] = useReducer((x: number) => x + 1, 0);
+  const [tick, setTick] = useState(0);
 
   useEffect(() => {
     const el = ref.current;
@@ -32,18 +33,20 @@ export function Playground() {
   }, []);
 
   useEffect(() => {
-    const id = setInterval(forceUpdate, 60);
+    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (prefersReducedMotion) return;
+    const id = setInterval(() => setTick((v) => v + 1), TICK_MS);
     return () => clearInterval(id);
   }, []);
 
   const ascii: string[] = [];
+  const t = ((tick * TICK_MS) / 600) % 1000;
   for (let y = 0; y < ROWS; y++) {
     let line = "";
     for (let x = 0; x < COLS; x++) {
       const dx = (x - mouse.x) * 0.5;
       const dy = y - mouse.y;
       const d = Math.sqrt(dx * dx + dy * dy);
-      const t = (Date.now() / 600) % 1000;
       const wave = Math.sin(d * 0.55 - t * 1.5) * 0.5 + 0.5;
       const radial = Math.max(0, 1 - d / 12);
       const v = Math.min(1, wave * radial * 1.6);
