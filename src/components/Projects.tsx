@@ -1,6 +1,12 @@
 "use client";
 
-import { useState, useEffect, useRef, type MouseEvent } from "react";
+import {
+  useState,
+  useEffect,
+  useRef,
+  type KeyboardEvent as ReactKeyboardEvent,
+  type MouseEvent,
+} from "react";
 import { Reveal } from "@/components/Cursor";
 
 export interface DeepDive {
@@ -136,6 +142,12 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project) => void }
     });
   };
   const handleLeave = () => setPos((prev) => ({ ...prev, on: false }));
+  const handleKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      onOpen(p);
+    }
+  };
 
   return (
     <article
@@ -143,6 +155,10 @@ function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project) => void }
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
       onClick={() => onOpen(p)}
+      onKeyDown={handleKeyDown}
+      tabIndex={0}
+      role="button"
+      aria-label={`View case study: ${p.title}`}
       data-cursor="case study"
       style={{
         background: "var(--color-surface-1)",
@@ -396,8 +412,14 @@ function DeepDive({ d }: { d: DeepDive }) {
    ProjectModal
    ============================================================ */
 export function ProjectModal({ p, onClose }: { p: Project | null; onClose: () => void }) {
+  const panelRef = useRef<HTMLDivElement>(null);
+  const lastFocused = useRef<HTMLElement | null>(null);
+
   useEffect(() => {
     if (!p) return;
+    lastFocused.current = document.activeElement as HTMLElement | null;
+    panelRef.current?.focus();
+
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") onClose();
     };
@@ -406,6 +428,7 @@ export function ProjectModal({ p, onClose }: { p: Project | null; onClose: () =>
     return () => {
       document.removeEventListener("keydown", onKey);
       document.body.style.overflow = "";
+      lastFocused.current?.focus();
     };
   }, [p, onClose]);
 
@@ -414,6 +437,9 @@ export function ProjectModal({ p, onClose }: { p: Project | null; onClose: () =>
   return (
     <div
       onClick={onClose}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${p.title} case study`}
       style={{
         position: "fixed",
         inset: 0,
@@ -428,6 +454,8 @@ export function ProjectModal({ p, onClose }: { p: Project | null; onClose: () =>
       }}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         onClick={(e) => e.stopPropagation()}
         style={{
           background: "var(--color-surface-1)",
