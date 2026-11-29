@@ -56,18 +56,29 @@ export function Hero() {
               fontFamily: "var(--font-display)",
             }}
           >
-            {words.map((w, wi) => (
-              <span
-                key={wi}
-                style={{ display: "inline-block", whiteSpace: "nowrap", marginRight: "0.28em" }}
-              >
-                {Array.from(w).map((ch, ci) => (
-                  <span key={ci} className="char">
-                    {ch}
-                  </span>
-                ))}
-              </span>
-            ))}
+            {words.flatMap((w, wi) => {
+              // Split after each hyphen so long compound words (e.g.
+              // "production-grade") get a real wrap opportunity on narrow
+              // screens instead of overflowing or breaking mid-syllable.
+              const segments = w.split(/(?<=-)/);
+              return segments.map((seg, si) => (
+                <span
+                  key={`${wi}-${si}`}
+                  style={{
+                    display: "inline-block",
+                    overflowWrap: "break-word",
+                    maxWidth: "100%",
+                    marginRight: si === segments.length - 1 ? "0.28em" : 0,
+                  }}
+                >
+                  {Array.from(seg).map((ch, ci) => (
+                    <span key={ci} className="char">
+                      {ch}
+                    </span>
+                  ))}
+                </span>
+              ));
+            })}
           </h1>
 
           <p
