@@ -4,10 +4,12 @@ import {
   useState,
   useEffect,
   useRef,
+  type CSSProperties,
   type KeyboardEvent as ReactKeyboardEvent,
-  type MouseEvent,
+  type PointerEvent as ReactPointerEvent,
 } from "react";
 import { Reveal } from "@/components/Cursor";
+import { Obj, type ObjName } from "@/components/Objects";
 
 export interface DeepDive {
   problem: string;
@@ -26,7 +28,9 @@ export interface Project {
   metrics: { v: string; k: string }[];
   gradient: string;
   kind: string;
-  span: "wide" | "tall";
+  art: ObjName;
+  /** Featured projects sit in the card fan; the rest go in the grid below it. */
+  featured?: boolean;
   badge?: string;
   links?: { label: string; href: string }[];
   deepDive?: DeepDive;
@@ -43,7 +47,8 @@ const PROJECTS: Project[] = [
     metrics: [],
     gradient: "var(--spot-5)",
     kind: "Hackathon",
-    span: "wide",
+    art: "terminal",
+    featured: true,
     badge: "🏆 Top 300 of 10,000+ submissions",
     links: [
       { label: "Live App ↗", href: "https://d3cel0medhyrga.cloudfront.net/" },
@@ -73,7 +78,8 @@ const PROJECTS: Project[] = [
     ],
     gradient: "var(--spot-1)",
     kind: "Internal platform",
-    span: "tall",
+    art: "cloud",
+    featured: true,
     deepDive: {
       problem:
         "UBS infrastructure spend was hard to attribute — usage signals were scattered across teams with no single view of where cloud budget was going.",
@@ -95,9 +101,9 @@ const PROJECTS: Project[] = [
       { v: "50+", k: "reusable components" },
       { v: "+48%", k: "unit test coverage" },
     ],
-    gradient: "var(--spot-2)",
+    gradient: "var(--spot-4)",
     kind: "Enterprise UI",
-    span: "tall",
+    art: "cursor",
   },
   {
     id: "resume-builder",
@@ -109,7 +115,7 @@ const PROJECTS: Project[] = [
     metrics: [],
     gradient: "var(--spot-3)",
     kind: "Side project",
-    span: "tall",
+    art: "terminal",
   },
   {
     id: "setstack-gym-tracker",
@@ -119,9 +125,10 @@ const PROJECTS: Project[] = [
       "A workout log installed as a PWA straight from Safari — plan your week, log sets at the gym with no signal, and sync to Postgres once you're back online. Pre-fills your next set from last time and tracks an estimated 1RM per exercise.",
     tags: ["Next.js", "Prisma", "Neon Postgres", "PWA"],
     metrics: [{ v: "840+", k: "exercises in the built-in library" }],
-    gradient: "var(--spot-1)",
+    gradient: "var(--spot-2)",
     kind: "Side project",
-    span: "tall",
+    art: "database",
+    featured: true,
     links: [{ label: "GitHub ↗", href: "https://github.com/Bhanuteja917/gym-tracker" }],
   },
   {
@@ -135,9 +142,10 @@ const PROJECTS: Project[] = [
       { v: "20/20", k: "accuracy-test answers correct" },
       { v: "5/5", k: "correct fallback refusals" },
     ],
-    gradient: "var(--spot-2)",
+    gradient: "var(--spot-3)",
     kind: "Freelance",
-    span: "tall",
+    art: "braces",
+    featured: true,
   },
   {
     id: "techshorts",
@@ -147,9 +155,10 @@ const PROJECTS: Project[] = [
       "A B2B tech news platform delivering 60-second reads across 14 categories — AI, fintech, cybersecurity, cloud and more. Built and maintained end-to-end as a founding member of IntelliFunnel Labs.",
     tags: ["Next.js", "Supabase", "LLM API Integration", "SEO"],
     metrics: [],
-    gradient: "var(--spot-3)",
+    gradient: "var(--spot-4)",
     kind: "Freelance",
-    span: "tall",
+    art: "cursor",
+    featured: true,
     links: [{ label: "Live App ↗", href: "https://techshorts.io" }],
   },
   {
@@ -160,9 +169,9 @@ const PROJECTS: Project[] = [
       "A directory that helps B2B tech teams find conferences, vendor days and roundtables worth attending — filter by goal, region, month and intent, subscribe via calendar or RSS. Built and maintained as part of IntelliFunnel Labs.",
     tags: ["Next.js", "Supabase", "PostgreSQL", "TypeScript"],
     metrics: [],
-    gradient: "var(--spot-4)",
+    gradient: "var(--spot-2)",
     kind: "Freelance",
-    span: "tall",
+    art: "cloud",
   },
   {
     id: "intellifunnel-hr-portal",
@@ -174,7 +183,7 @@ const PROJECTS: Project[] = [
     metrics: [],
     gradient: "var(--spot-5)",
     kind: "Freelance",
-    span: "tall",
+    art: "database",
   },
   {
     id: "intellifunnel-console",
@@ -186,7 +195,7 @@ const PROJECTS: Project[] = [
     metrics: [],
     gradient: "var(--spot-1)",
     kind: "Freelance",
-    span: "tall",
+    art: "braces",
   },
   {
     id: "this-site",
@@ -196,215 +205,168 @@ const PROJECTS: Project[] = [
       "Hand-built with Next.js. Custom cursor, magnetic buttons, scroll reveals. Because portfolios should be portfolios.",
     tags: ["Next.js", "TypeScript", "Tailwind CSS"],
     metrics: [],
-    gradient: "var(--spot-4)",
+    gradient: "var(--spot-3)",
     kind: "Built this site",
-    span: "wide",
+    art: "cursor",
   },
 ];
 
-/* ============================================================
-   ProjectCard
-   ============================================================ */
-function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project) => void }) {
-  const ref = useRef<HTMLElement>(null);
-  const [pos, setPos] = useState({ x: 50, y: 50, on: false });
+const FEATURED = PROJECTS.filter((p) => p.featured);
+const MORE = PROJECTS.filter((p) => !p.featured);
 
-  const handleMove = (e: MouseEvent<HTMLElement>) => {
-    const r = ref.current?.getBoundingClientRect();
-    if (!r) return;
-    setPos({
-      x: ((e.clientX - r.left) / r.width) * 100,
-      y: ((e.clientY - r.top) / r.height) * 100,
-      on: true,
-    });
+function ProjectLinks({ p, className }: { p: Project; className: string }) {
+  return p.links?.map((l) => (
+    <a
+      key={l.href}
+      href={l.href}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={`btn ${className}`}
+    >
+      {l.label}
+    </a>
+  ));
+}
+
+/* ============================================================
+   ProjectFan — shuffle through the featured projects
+   ============================================================ */
+function ProjectFan({ onOpen }: { onOpen: (p: Project) => void }) {
+  const n = FEATURED.length;
+  const [sel, setSel] = useState(0);
+  const swipe = useRef<number | null>(null);
+  const cards = useRef<(HTMLButtonElement | null)[]>([]);
+  const p = FEATURED[sel];
+
+  const go = (by: number, focus = false) => {
+    const next = (sel + by + n) % n;
+    setSel(next);
+    if (focus) cards.current[next]?.focus();
   };
-  const handleLeave = () => setPos((prev) => ({ ...prev, on: false }));
-  const handleKeyDown = (e: ReactKeyboardEvent<HTMLElement>) => {
-    if (e.key === "Enter" || e.key === " ") {
-      e.preventDefault();
-      onOpen(p);
-    }
+  const onKey = (e: ReactKeyboardEvent) => {
+    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+    e.preventDefault();
+    go(e.key === "ArrowRight" ? 1 : -1, true);
+  };
+  const onUp = (e: ReactPointerEvent) => {
+    if (swipe.current === null) return;
+    const dx = e.clientX - swipe.current;
+    swipe.current = null;
+    if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1);
   };
 
   return (
-    <article
-      ref={ref}
-      onMouseMove={handleMove}
-      onMouseLeave={handleLeave}
-      onClick={() => onOpen(p)}
-      onKeyDown={handleKeyDown}
-      tabIndex={0}
-      role="button"
-      aria-label={`View case study: ${p.title}`}
-      data-cursor="case study"
-      style={{
-        background: "var(--color-surface-1)",
-        borderRadius: 30,
-        padding: 30,
-        cursor: "pointer",
-        position: "relative",
-        overflow: "hidden",
-        gridColumn: p.span === "wide" ? "span 2" : "span 1",
-        minHeight: 420,
-        display: "flex",
-        flexDirection: "column",
-        justifyContent: "space-between",
-        transition: "background 220ms cubic-bezier(0.22,1,0.36,1)",
-      }}
-      onMouseEnter={(e) => {
-        (e.currentTarget as HTMLElement).style.background = "var(--color-surface-2)";
-      }}
-      onMouseOut={(e) => {
-        const el = e.currentTarget as HTMLElement;
-        if (!el.contains(e.relatedTarget as Node)) {
-          el.style.background = "var(--color-surface-1)";
-        }
-      }}
-    >
-      {/* Spotlight follow */}
+    <div className="fan-wrap">
       <div
-        style={{
-          position: "absolute",
-          inset: 0,
-          background: `radial-gradient(circle 320px at ${pos.x}% ${pos.y}%, rgba(255,255,255,0.06), transparent 60%)`,
-          opacity: pos.on ? 1 : 0,
-          transition: "opacity 320ms cubic-bezier(0.22,1,0.36,1)",
-          pointerEvents: "none",
+        className="fan"
+        role="group"
+        aria-label="Featured projects"
+        onKeyDown={onKey}
+        onPointerDown={(e) => {
+          if (e.pointerType !== "mouse") swipe.current = e.clientX;
         }}
-      />
-
-      {/* Gradient mockup */}
-      <div
-        style={{
-          position: "relative",
-          height: p.span === "wide" ? 200 : 240,
-          borderRadius: 20,
-          background: p.gradient,
-          marginBottom: 24,
-          overflow: "hidden",
-          boxShadow: "inset 0 0.5px 0 rgba(255,255,255,0.20), 0 16px 40px rgba(0,0,0,0.4)",
-        }}
+        onPointerUp={onUp}
       >
-        <div
-          style={{
-            position: "absolute",
-            inset: 16,
-            borderRadius: 12,
-            background: "rgba(10,9,7,0.55)",
-            backdropFilter: "blur(8px)",
-            padding: 14,
-            display: "flex",
-            flexDirection: "column",
-            gap: 10,
-          }}
-        >
-          <div style={{ display: "flex", gap: 6 }}>
-            {[0, 1, 2].map((i) => (
-              <span
-                key={i}
-                style={{ width: 8, height: 8, borderRadius: "50%", background: "rgba(255,255,255,0.3)" }}
-              />
-            ))}
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 4 }}>
-            <div style={{ height: 8, width: "60%", background: "rgba(255,255,255,0.25)", borderRadius: 4 }} />
-            <div style={{ height: 8, width: "40%", background: "rgba(255,255,255,0.18)", borderRadius: 4 }} />
-            <div style={{ height: 8, width: "75%", background: "rgba(255,255,255,0.15)", borderRadius: 4 }} />
-            {p.metrics.length > 0 && (
-              <div style={{ display: "flex", gap: 10, marginTop: 8 }}>
-                {p.metrics.map((m, i) => (
-                  <div
-                    key={i}
-                    style={{ flex: 1, background: "rgba(255,255,255,0.12)", borderRadius: 8, padding: 8 }}
-                  >
-                    <div
-                      style={{
-                        fontFamily: "var(--font-display)",
-                        fontWeight: 700,
-                        fontSize: 18,
-                        color: "#fff",
-                        letterSpacing: "-0.6px",
-                      }}
-                    >
-                      {m.v}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-        </div>
+        {FEATURED.map((f, i) => {
+          // Signed distance from the chosen card, wrapping round the ends.
+          const half = Math.floor(n / 2);
+          const d = ((i - sel + half + n) % n) - half;
+          return (
+            <button
+              key={f.id}
+              ref={(el) => {
+                cards.current[i] = el;
+              }}
+              type="button"
+              className="fan-card"
+              data-cursor={d === 0 ? "case study" : "pick"}
+              aria-label={d === 0 ? `Open case study: ${f.title}` : `Show ${f.title}`}
+              aria-current={d === 0}
+              onClick={() => (d === 0 ? onOpen(f) : setSel(i))}
+              style={
+                {
+                  background: f.gradient,
+                  zIndex: 10 - Math.abs(d),
+                  "--d": d,
+                  "--ad": Math.abs(d),
+                } as CSSProperties
+              }
+            >
+              <Obj name={f.art} />
+              <b>{f.title}</b>
+              <span>{f.kind}</span>
+            </button>
+          );
+        })}
       </div>
 
-      <div>
-        <div className="caption text-muted" style={{ marginBottom: 10 }}>
+      <div className="fan-info" aria-live="polite">
+        <div key={p.id} className="fan-swap">
+          <div className="caption text-muted">{p.badge ?? p.org}</div>
+          <p className="body-lg">{p.blurb}</p>
+          {p.metrics.length > 0 && (
+            <p className="body-sm">
+              {p.metrics.map((m) => (
+                <span key={m.k} className="fan-metric">
+                  <b>{m.v}</b> {m.k}
+                </span>
+              ))}
+            </p>
+          )}
+        </div>
+        <div className="row row--center">
+          <button
+            type="button"
+            className="btn btn--round"
+            aria-label="Previous project"
+            onClick={() => go(-1)}
+          >
+            ←
+          </button>
+          <button type="button" className="btn btn--primary" onClick={() => onOpen(p)}>
+            Open case study
+          </button>
+          <ProjectLinks p={p} className="btn--on-field" />
+          <button
+            type="button"
+            className="btn btn--round"
+            aria-label="Next project"
+            onClick={() => go(1)}
+          >
+            →
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ============================================================
+   ProjectCard — a tile in the grid
+   ============================================================ */
+function ProjectCard({ p, onOpen }: { p: Project; onOpen: (p: Project) => void }) {
+  return (
+    <article className="tile" data-cursor="case study" style={{ background: p.gradient }}>
+      <Obj name={p.art} className="tile-art" />
+      <div className="tile-body">
+        <div className="body-sm">
           {p.kind} · {p.org}
         </div>
-        {p.badge && (
-          <div
-            style={{
-              display: "inline-flex",
-              alignItems: "center",
-              gap: 6,
-              padding: "4px 10px",
-              borderRadius: 100,
-              background: "rgba(255, 193, 7, 0.10)",
-              border: "1px solid rgba(255, 193, 7, 0.30)",
-              color: "#FFC107",
-              fontFamily: "var(--font-body, system-ui)",
-              fontSize: 12,
-              fontWeight: 500,
-              letterSpacing: "-0.12px",
-              marginBottom: 10,
-            }}
-          >
-            {p.badge}
-          </div>
-        )}
-        <h3
-          className="display-md"
-          style={{ marginBottom: 10, fontSize: 28, lineHeight: 1.1, letterSpacing: "-1.2px" }}
-        >
-          {p.title}
+        <h3 className="display-md">
+          {/* The button's ::after covers the tile, so the whole card is clickable. */}
+          <button type="button" className="tile-open" onClick={() => onOpen(p)}>
+            {p.title}
+          </button>
         </h3>
-        <p className="body text-muted" style={{ margin: 0, marginBottom: 16, maxWidth: 480 }}>
-          {p.blurb}
-        </p>
-        <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+        <p className="body">{p.blurb}</p>
+        <ul className="chips">
           {p.tags.map((t) => (
-            <span
-              key={t}
-              style={{
-                fontFamily: "var(--font-body, system-ui)",
-                fontSize: 12,
-                fontWeight: 500,
-                letterSpacing: "-0.12px",
-                color: "var(--color-ink-muted)",
-                background: "var(--color-canvas)",
-                padding: "5px 10px",
-                borderRadius: 100,
-                border: "1px solid var(--color-hairline)",
-              }}
-            >
-              {t}
-            </span>
+            <li key={t}>{t}</li>
           ))}
-        </div>
-        {p.links && p.links.length > 0 && (
-          <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
-            {p.links.map((l) => (
-              <a
-                key={l.href}
-                href={l.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={(e) => e.stopPropagation()}
-                className="btn btn--ghost"
-                style={{ fontSize: 13, padding: "7px 14px" }}
-              >
-                {l.label}
-              </a>
-            ))}
+        </ul>
+        {p.links && (
+          <div className="row tile-links">
+            <ProjectLinks p={p} className="btn--glass" />
           </div>
         )}
       </div>
@@ -521,12 +483,12 @@ export function ProjectModal({ p, onClose }: { p: Project | null; onClose: () =>
         position: "fixed",
         inset: 0,
         zIndex: 200,
-        background: "rgba(10,9,7,0.85)",
+        background: "rgba(23,19,31,0.55)",
         backdropFilter: "blur(18px)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
-        padding: 30,
+        padding: "clamp(12px, 3vw, 30px)",
         animation: "fade-in 220ms cubic-bezier(0.22,1,0.36,1)",
       }}
     >
@@ -537,23 +499,30 @@ export function ProjectModal({ p, onClose }: { p: Project | null; onClose: () =>
         style={{
           background: "var(--color-surface-1)",
           borderRadius: 30,
-          padding: 30,
+          padding: "clamp(16px, 3vw, 30px)",
           maxWidth: 760,
           width: "100%",
           maxHeight: "90vh",
+          outline: "none",
           overflowY: "auto",
-          boxShadow: "inset 0 0.5px 0 rgba(255,255,255,0.10), 0 30px 80px rgba(0,0,0,0.6)",
+          boxShadow: "0 30px 80px rgba(23,10,60,0.4)",
         }}
       >
         <div
           style={{
-            aspectRatio: "16/9",
+            aspectRatio: "21/9",
             borderRadius: 20,
             background: p.gradient,
             marginBottom: 28,
-            boxShadow: "inset 0 0.5px 0 rgba(255,255,255,0.20)",
+            position: "relative",
+            overflow: "hidden",
+            display: "flex",
+            justifyContent: "center",
           }}
-        />
+        >
+          <Obj name={p.art} style={{ position: "absolute", top: "10%", height: "80%", width: "auto" }} />
+          <div className="ribs" style={{ left: "72%" }} />
+        </div>
         <div className="caption text-muted" style={{ marginBottom: 10 }}>
           {p.kind} · {p.org}
         </div>
@@ -585,9 +554,10 @@ export function ProjectModal({ p, onClose }: { p: Project | null; onClose: () =>
                 <div
                   style={{
                     fontFamily: "var(--font-display)",
-                    fontWeight: 500,
+                    fontWeight: 750,
                     fontSize: 32,
-                    letterSpacing: "-1.2px",
+                    fontStretch: "125%",
+                    letterSpacing: "-0.03em",
                     color: "var(--color-ink)",
                   }}
                 >
@@ -632,33 +602,33 @@ export function ProjectModal({ p, onClose }: { p: Project | null; onClose: () =>
 }
 
 /* ============================================================
-   Projects grid
+   Projects
    ============================================================ */
 export function Projects({ onOpen }: { onOpen: (p: Project) => void }) {
   return (
-    <Reveal>
-      <div style={{ marginBottom: 48 }}>
-        <div className="eyebrow" style={{ marginBottom: 14 }}>
-          Selected work
-        </div>
-        <h2 className="display-xl" style={{ maxWidth: 900 }}>
-          Things I&apos;ve built and shipped.
-        </h2>
+    <>
+      <div className="container">
+        <Reveal>
+          <h2 className="display-xl duo center">
+            <b>Shuffle through</b>
+            <span>what I&apos;ve shipped</span>
+          </h2>
+        </Reveal>
       </div>
-      <div
-        className="proj-grid"
-        style={{ display: "grid", gridTemplateColumns: "repeat(2, 1fr)", gap: 20 }}
-      >
-        {PROJECTS.map((p) => (
-          <ProjectCard key={p.id} p={p} onOpen={onOpen} />
-        ))}
+      <ProjectFan onOpen={onOpen} />
+      <div className="container">
+        <Reveal>
+          <h3 className="display-lg duo" style={{ marginBottom: "clamp(28px, 4vw, 52px)" }}>
+            <b>And the rest</b>
+            <span>of the workbench</span>
+          </h3>
+        </Reveal>
+        <Reveal className="bento bento--zigzag">
+          {MORE.map((p) => (
+            <ProjectCard key={p.id} p={p} onOpen={onOpen} />
+          ))}
+        </Reveal>
       </div>
-      <style>{`
-        @media (max-width: 820px) {
-          .proj-grid { grid-template-columns: 1fr !important; }
-          .proj-grid > article { grid-column: span 1 !important; min-height: 380px !important; }
-        }
-      `}</style>
-    </Reveal>
+    </>
   );
 }

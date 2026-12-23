@@ -13,6 +13,15 @@ const NAV_ITEMS = ["Work", "Experience", "About", "Contact"];
 export function Nav({ active, onNav }: NavProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 40);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
   useEffect(() => {
     if (!mobileOpen) return;
     const onKey = (e: KeyboardEvent) => {
@@ -32,7 +41,7 @@ export function Nav({ active, onNav }: NavProps) {
   };
 
   return (
-    <nav className="nav">
+    <nav className={`nav ${scrolled ? "is-scrolled" : ""} ${mobileOpen ? "is-open" : ""}`}>
       <div className="nav-inner">
         <a
           href="#top"
@@ -41,36 +50,9 @@ export function Nav({ active, onNav }: NavProps) {
             navigate("Top");
           }}
           data-cursor="home"
-          style={{
-            fontFamily: "var(--font-display)",
-            fontSize: 22,
-            fontWeight: 500,
-            letterSpacing: "-1.1px",
-            color: "var(--color-ink)",
-            textDecoration: "none",
-            display: "inline-flex",
-            alignItems: "center",
-            gap: 10,
-          }}
+          className="nav-logo"
         >
-          <span
-            style={{
-              width: 28,
-              height: 28,
-              borderRadius: 8,
-              background: "var(--color-ink)",
-              color: "var(--color-canvas)",
-              display: "inline-flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontFamily: "var(--font-display)",
-              fontSize: 16,
-              fontWeight: 700,
-              letterSpacing: "-0.8px",
-            }}
-          >
-            b
-          </span>
+          <i>b</i>
           bhanu
         </a>
 
@@ -94,7 +76,6 @@ export function Nav({ active, onNav }: NavProps) {
             style={{ textDecoration: "none" }}
           >
             Get in touch
-            <span style={{ display: "inline-block", marginLeft: 2 }}>→</span>
           </a>
         </Magnetic>
 
@@ -130,7 +111,6 @@ export function Nav({ active, onNav }: NavProps) {
           onClick={() => setMobileOpen(false)}
         >
           Get in touch
-          <span style={{ display: "inline-block", marginLeft: 2 }}>→</span>
         </a>
       </div>
     </nav>

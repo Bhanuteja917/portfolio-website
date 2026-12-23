@@ -7,10 +7,12 @@ const COLS = 56;
 const ROWS = 22;
 const CHARS = " ·:+*#%@".split("");
 const TICK_MS = 60;
+// With no mouse over it (or on touch), the ripple idles in the middle.
+const CENTER = { x: COLS / 2, y: ROWS / 2 };
 
 export function Playground() {
   const ref = useRef<HTMLDivElement>(null);
-  const [mouse, setMouse] = useState({ x: -100, y: -100 });
+  const [mouse, setMouse] = useState(CENTER);
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export function Playground() {
         y: ((e.clientY - r.top) / r.height) * ROWS,
       });
     };
-    const onLeave = () => setMouse({ x: -100, y: -100 });
+    const onLeave = () => setMouse(CENTER);
     el.addEventListener("mousemove", onMove);
     el.addEventListener("mouseleave", onLeave);
     return () => {
@@ -59,12 +61,9 @@ export function Playground() {
   return (
     <Reveal>
       <div style={{ marginBottom: 32 }}>
-        <div className="eyebrow" style={{ marginBottom: 14 }}>
-          Playground
-        </div>
-        <h2 className="display-xl" style={{ maxWidth: 800 }}>
-          Move your mouse around.{" "}
-          <span className="text-muted">Or don&apos;t.</span>
+        <h2 className="display-xl duo">
+          <b>Move your mouse</b>
+          <span>around. Or don&apos;t.</span>
         </h2>
       </div>
 
@@ -72,8 +71,9 @@ export function Playground() {
         ref={ref}
         data-cursor="ripple"
         style={{
-          background: "var(--color-surface-1)",
-          borderRadius: 30,
+          background: "var(--color-ink)",
+          color: "#fff",
+          borderRadius: "var(--radius-xxl)",
           padding: 30,
           position: "relative",
           overflow: "hidden",
@@ -88,7 +88,7 @@ export function Playground() {
             fontSize: 13,
             lineHeight: 1.15,
             letterSpacing: 0,
-            color: "var(--color-ink)",
+            color: "#C9B8FF",
             margin: 0,
             whiteSpace: "pre",
             userSelect: "none",
@@ -109,8 +109,8 @@ export function Playground() {
             marginTop: 16,
           }}
         >
-          <div className="caption text-muted">ascii / cursor field</div>
-          <div className="micro text-muted tnum">
+          <div className="caption">ascii / cursor field</div>
+          <div className="micro tnum">
             {Math.floor(mouse.x).toString().padStart(2, "0")},{" "}
             {Math.floor(mouse.y).toString().padStart(2, "0")}
           </div>
