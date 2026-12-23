@@ -1,18 +1,16 @@
 "use client";
 
-import { useEffect, useRef, type HTMLAttributes, type ReactNode } from "react";
+import { useEffect, useRef, type HTMLAttributes, type ReactNode, type RefObject } from "react";
 
 /* ============================================================
-   Cursor — custom dot + ring + ambient glow
+   Cursor — custom dot + ring + label
    ============================================================ */
 export function Cursor() {
   const dotRef = useRef<HTMLDivElement>(null);
   const ringRef = useRef<HTMLDivElement>(null);
   const labelRef = useRef<HTMLDivElement>(null);
-  const glowRef = useRef<HTMLDivElement>(null);
   const target = useRef({ x: 0, y: 0 });
   const ring = useRef({ x: 0, y: 0 });
-  const glow = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
     const isCoarse = window.matchMedia("(hover: none)").matches;
@@ -20,7 +18,6 @@ export function Cursor() {
 
     target.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
     ring.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
-    glow.current = { x: window.innerWidth / 2, y: window.innerHeight / 2 };
 
     document.documentElement.classList.add("has-custom-cursor");
 
@@ -59,14 +56,10 @@ export function Cursor() {
     const tick = () => {
       ring.current.x += (target.current.x - ring.current.x) * 0.18;
       ring.current.y += (target.current.y - ring.current.y) * 0.18;
-      glow.current.x += (target.current.x - glow.current.x) * 0.05;
-      glow.current.y += (target.current.y - glow.current.y) * 0.05;
       if (ringRef.current)
         ringRef.current.style.transform = `translate(${ring.current.x}px, ${ring.current.y}px) translate(-50%,-50%)`;
       if (labelRef.current)
         labelRef.current.style.transform = `translate(${target.current.x}px, ${target.current.y}px) translate(20px, 20px)`;
-      if (glowRef.current)
-        glowRef.current.style.transform = `translate(${glow.current.x}px, ${glow.current.y}px) translate(-50%,-50%)`;
       raf = requestAnimationFrame(tick);
     };
     tick();
@@ -81,7 +74,6 @@ export function Cursor() {
 
   return (
     <>
-      <div ref={glowRef} className="bg-glow" />
       <div ref={dotRef} className="cursor-dot" />
       <div ref={ringRef} className="cursor-ring" />
       <div ref={labelRef} className="cursor-label" />
@@ -175,4 +167,37 @@ export function Reveal({ children, delay = 0, className = "", ...rest }: RevealP
       {children}
     </div>
   );
+}
+
+/* ============================================================
+   useScrollVar — writes scroll progress (0 to 1) to --p on an element.
+   0 when its top is at `start` of the viewport height, 1 when its
+   bottom is at `end`. CSS does the rest, so nothing re-renders.
+   ============================================================ */
+export function useScrollVar(ref: RefObject<HTMLElement | null>, start: number, end: number) {
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    let raf = 0;
+    const update = () => {
+      raf = 0;
+      const r = el.getBoundingClientRect();
+      const vh = window.innerHeight;
+      const from = start * vh;
+      const to = end * vh - r.height;
+      const p = Math.min(1, Math.max(0, (from - r.top) / (from - to)));
+      el.style.setProperty("--p", p.toFixed(4));
+    };
+    const queue = () => {
+      if (!raf) raf = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", queue, { passive: true });
+    window.addEventListener("resize", queue);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("scroll", queue);
+      window.removeEventListener("resize", queue);
+    };
+  }, [ref, start, end]);
 }

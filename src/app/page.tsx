@@ -1,15 +1,16 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Cursor, Reveal } from "@/components/Cursor";
+import { Cursor } from "@/components/Cursor";
 import { Nav } from "@/components/Nav";
-import { Hero } from "@/components/Hero";
+import { FluteField } from "@/components/FluteField";
+import { Hero, Statement } from "@/components/Hero";
 import {
   Experience,
+  Impact,
   WhatIBuild,
   Skills,
   Recognition,
-  Collaborate,
 } from "@/components/Work";
 import { Projects, ProjectModal, type Project } from "@/components/Projects";
 import { About, HowIBuild, Now, StackList } from "@/components/About";
@@ -73,41 +74,29 @@ export default function Home() {
 
   return (
     <>
+      <FluteField />
       <Cursor />
       <Nav active={active} onNav={navigate} />
 
       <main>
         <Hero />
+        <Statement />
 
-        <section id="work" style={{ minWidth: 0 }}>
-          <div className="container" style={{ marginBottom: 60 }}>
-            <Reveal>
-              <div className="eyebrow" style={{ marginBottom: 14 }}>
-                Work
-              </div>
-              <h2 className="display-xxl" style={{ maxWidth: 1100 }}>
-                The work, in <span className="text-muted">layers.</span>
-              </h2>
-              <p className="body-lg text-muted" style={{ maxWidth: 540, marginTop: 22 }}>
-                Projects, experience, skills, certifications — and a standing invitation to build
-                something together.
-              </p>
-            </Reveal>
-          </div>
-          <div className="container" style={{ marginBottom: 96 }}>
-            <Projects onOpen={setOpen} />
-          </div>
-        </section>
-
-        <section id="experience" className="section">
-          <div className="container">
-            <Experience />
-          </div>
+        <section id="work" className="section work">
+          <Projects onOpen={setOpen} />
         </section>
 
         <section className="section">
           <div className="container">
-            <WhatIBuild />
+            <Impact />
+          </div>
+        </section>
+
+        <WhatIBuild />
+
+        <section id="experience" className="section">
+          <div className="container">
+            <Experience />
           </div>
         </section>
 
@@ -123,15 +112,15 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section">
-          <div className="container">
-            <HowIBuild />
-          </div>
-        </section>
-
         <section id="about" className="section">
           <div className="container">
             <About />
+          </div>
+        </section>
+
+        <section className="section">
+          <div className="container">
+            <HowIBuild />
           </div>
         </section>
 
@@ -153,13 +142,7 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="section">
-          <div className="container">
-            <Collaborate />
-          </div>
-        </section>
-
-        <section id="contact" className="section" style={{ paddingBottom: 60 }}>
+        <section id="contact" className="section">
           <div className="container">
             <Contact />
           </div>

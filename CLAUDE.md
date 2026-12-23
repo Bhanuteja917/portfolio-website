@@ -29,8 +29,8 @@ No test runner is configured.
 
 This is a **single-page portfolio site**. Everything renders on one route:
 
-- `src/app/layout.tsx` — root layout, loads the Inter font via `next/font/google` as `--font-body`, sets metadata.
-- `src/app/page.tsx` — the entire page. `"use client"` at the top; composes every section (`Hero`, `Work`/`Projects`, `About`, `Now`, `Playground`, `Contact`) inside one `<main>`, wires up active-nav-section tracking via `IntersectionObserver`, and manages the open/closed project-modal state.
+- `src/app/layout.tsx` — root layout, loads Archivo (`--font-archivo`, variable weight and width) and Inter (`--font-body`) from `src/fonts/` via `next/font/local`, sets metadata.
+- `src/app/page.tsx` — the entire page. `"use client"` at the top; composes every section (`Hero`, `Statement`, `Projects`, `Impact`, `WhatIBuild`, `Experience`, `Skills`, `Recognition`, `About`, `HowIBuild`, `Now`, `StackList`, `Playground`, `Contact`) inside one `<main>`, wires up active-nav-section tracking via `IntersectionObserver`, and manages the open/closed project-modal state.
 - `src/components/*.tsx` — one file per page section (not per UI primitive). There is no `components/ui/`, `components/features/`, `hooks/`, or `types/` split — everything for a section (types, hardcoded content arrays, subcomponents, the exported section component) lives together in that section's file. Follow this pattern; don't invent the nested structure unless the user asks to restructure.
 - `src/lib/` holds small cross-section constants only (e.g. `constants.ts` for the résumé URL) — not a general utils/wrapper directory.
 
@@ -43,16 +43,23 @@ This is a **single-page portfolio site**. Everything renders on one route:
 - `Magnetic` — wraps a child and nudges it toward the cursor on mousemove.
 - `Reveal` — `IntersectionObserver`-based scroll-reveal; toggles a `.reveal.in` class defined in `globals.css` rather than using an animation library.
 
-Reuse these three primitives for new interactive/animated UI instead of pulling in Framer Motion or GSAP.
+- `useScrollVar(ref, start, end)` — writes scroll progress to a `--p` CSS variable (0 to 1) on an element; CSS does the movement, so nothing re-renders.
+
+Two more shared visual pieces:
+- `src/components/FluteField.tsx` — the fluted-glass WebGL background. It turns dark behind any section marked `data-field="violet"` or `data-field="ink"` (one of each per page); `globals.css` has a plain gradient fallback for when WebGL is missing.
+- `src/components/Objects.tsx` — `<Obj name="cloud" />` places one of the pre-rendered glossy 3D objects in `public/assets/objects/`.
+
+Reuse these primitives for new interactive/animated UI instead of pulling in Framer Motion or GSAP.
 
 **Styling is a custom CSS design system, not Tailwind utilities.** `src/app/globals.css` defines:
 - Design tokens as CSS custom properties under `:root` (colors, gradients, the full type scale, spacing, radii, elevation, motion durations/easing).
 - Hand-written utility/component classes consumed throughout components: `.container`, `.section`, `.display-xxl`/`.display-xl`/.../`.caption`/`.micro` (type scale), `.btn`/`.btn--primary`/`.btn--secondary`/`.btn--ghost`, `.card`, `.tag`, `.eyebrow`, `.nav*`, `.marquee*`, `.reveal`.
-- `@font-face` declarations for the local GT Walsheim trial OTFs served from `public/fonts/` (display font, referenced via `--font-display`), separate from the Inter body font loaded through `next/font`.
+- `.duo` headlines: `<b>` is the heavy, wide first line and `<span>` the light second line. Use it for every section heading.
+- `--spot-1` to `--spot-5`: card gradients that end dark enough for white text at the bottom.
 
 Components mix these custom classes with **inline `style={{...}}` objects** (especially for one-off positioning/spacing) — this is the established convention here, not an anti-pattern to fix. When adding new UI, prefer reusing an existing class from `globals.css` over inventing a new Tailwind utility combination; use Tailwind utilities or new inline styles only where no existing class fits, matching the surrounding component's style.
 
-**Density/theming hooks**: `<html>` in `layout.tsx` carries a `density-roomy` class; `globals.css` also defines `density-compact` overrides for `.section`/`.card` padding. There is no dark-mode media query — the design is single (dark) themed via the `--color-canvas`/`--color-ink` tokens.
+**Density/theming hooks**: `<html>` in `layout.tsx` carries a `density-roomy` class; `globals.css` also defines `density-compact` overrides for `.section`/`.card` padding. There is no dark-mode media query — the design is single (light) themed, with one violet section and a dark footer, via the `--color-canvas`/`--color-ink` tokens.
 
 ## Deployment
 

@@ -1,6 +1,8 @@
 "use client";
 
-import { Reveal, Magnetic } from "@/components/Cursor";
+import { useRef, type CSSProperties } from "react";
+import { Reveal, useScrollVar } from "@/components/Cursor";
+import { Obj, type ObjName } from "@/components/Objects";
 
 /* ============================================================
    Experience timeline
@@ -45,159 +47,167 @@ const ROLES = [
 
 export function Experience() {
   return (
-    <Reveal>
-      <div style={{ marginBottom: 48 }}>
-        <div className="eyebrow" style={{ marginBottom: 14 }}>
-          Experience
-        </div>
-        <h3 className="display-lg" style={{ maxWidth: 720 }}>
-          The roles that shaped how I build.
-        </h3>
-      </div>
-
-      <div style={{ position: "relative", paddingLeft: 40 }}>
-        <div
-          style={{
-            position: "absolute",
-            left: 11,
-            top: 8,
-            bottom: 8,
-            width: 1,
-            background:
-              "linear-gradient(to bottom, var(--color-hairline) 0%, var(--color-hairline) 80%, transparent 100%)",
-          }}
-        />
+    <>
+      <Reveal>
+        <h2 className="display-xl duo" style={{ marginBottom: "clamp(28px, 4vw, 56px)" }}>
+          <b>The roles</b>
+          <span>that shaped how I build</span>
+        </h2>
+      </Reveal>
+      <div style={{ display: "grid", gap: 16 }}>
         {ROLES.map((r, i) => (
-          <Reveal key={i} delay={i * 80}>
-            <div style={{ position: "relative", paddingBottom: 40 }}>
-              <div
-                style={{
-                  position: "absolute",
-                  left: -34,
-                  top: 8,
-                  width: 14,
-                  height: 14,
-                  borderRadius: "50%",
-                  background: r.current ? "var(--color-accent-blue)" : "var(--color-surface-2)",
-                  border: r.current ? "none" : "1px solid var(--color-hairline)",
-                  boxShadow: r.current
-                    ? "0 0 0 4px rgba(0,153,255,0.18), 0 0 18px rgba(0,153,255,0.55)"
-                    : "none",
-                }}
-              />
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  alignItems: "baseline",
-                  gap: 20,
-                  flexWrap: "wrap",
-                  marginBottom: 4,
-                }}
-              >
-                <div className="display-md" style={{ color: "var(--color-ink)" }}>
-                  {r.role}{" "}
-                  <span style={{ color: "var(--color-ink-muted)" }}>· {r.company}</span>
-                </div>
-                <div className="caption text-muted" style={{ fontVariantNumeric: "tabular-nums" }}>
+          <Reveal key={i}>
+            <article className="card role">
+              <div>
+                <h3 className="display-md duo">
+                  <b>{r.role}</b>
+                  <span>{r.company}</span>
+                </h3>
+                <p className="body-sm text-muted">
+                  {r.current && <span className="dot" />}
                   {r.period}
-                </div>
+                  <br />
+                  {r.location}
+                </p>
               </div>
-              <div className="body-sm text-muted" style={{ marginBottom: 16 }}>
-                {r.location}
-              </div>
-              <ul
-                style={{
-                  margin: 0,
-                  padding: 0,
-                  listStyle: "none",
-                  display: "grid",
-                  gap: 10,
-                  maxWidth: 760,
-                }}
-              >
+              <ul>
                 {r.bullets.map((b, j) => (
-                  <li
-                    key={j}
-                    className="body"
-                    style={{ color: "var(--color-ink)", paddingLeft: 18, position: "relative" }}
-                  >
-                    <span
-                      style={{
-                        position: "absolute",
-                        left: 0,
-                        top: 9,
-                        width: 6,
-                        height: 1,
-                        background: "var(--color-ink-muted)",
-                      }}
-                    />
+                  <li key={j} className="body">
                     {b}
                   </li>
                 ))}
               </ul>
-            </div>
+            </article>
           </Reveal>
         ))}
       </div>
-    </Reveal>
+    </>
   );
 }
 
 /* ============================================================
-   What I Build
+   Impact — colour rises like water, to the figure's true share
    ============================================================ */
-const BUILD_AREAS = [
-  { title: "Backend", tags: [".NET", "REST APIs", "Performance", "Service design"] },
-  { title: "Cloud", tags: ["Azure", "AWS", "CI/CD", "Serverless"] },
-  { title: "Product", tags: ["React", "TypeScript", "Enterprise interfaces"] },
+const TIDES = [
+  { v: 30, k: "faster API responses across critical backend services", tint: "#E1D6FF", c: "#8F66FF" },
+  { v: 48, k: "better unit test coverage on the enterprise catalog", tint: "#CFF1E9", c: "#3CC9B0" },
 ];
+
+function Tide({ v, k, tint, c }: (typeof TIDES)[number]) {
+  const ref = useRef<HTMLElement>(null);
+  useScrollVar(ref, 1, 0.8);
+  return (
+    <figure
+      ref={ref}
+      className="tide"
+      style={{ background: tint, "--c": c, "--v": v / 100 } as CSSProperties}
+    >
+      <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 5 C70 0 130 1 200 5 S330 10 400 4 V100 H0Z" />
+      </svg>
+      <figcaption>
+        <strong className="figure">{v}%</strong>
+        {k}
+      </figcaption>
+    </figure>
+  );
+}
+
+export function Impact() {
+  return (
+    <>
+      <Reveal className="head">
+        <h2 className="display-xl duo">
+          <b>Numbers</b>
+          <span>from production</span>
+        </h2>
+        <p className="body-lg">
+          What changed at UBS after the work shipped, plus one hackathon I&apos;m still pleased
+          about.
+        </p>
+      </Reveal>
+      <Reveal className="bento">
+        {TIDES.map((t) => (
+          <Tide key={t.v} {...t} />
+        ))}
+        <div className="stat stat--wide" style={{ background: "#fff" }}>
+          <strong className="figure">$60K</strong>
+          est. annual cloud-cost savings flagged
+        </div>
+        <div className="stat" style={{ background: "var(--spot-2)", color: "#fff" }}>
+          <strong className="figure">300</strong>
+          Top 300 of 10,000+ at AWS AIdeas
+        </div>
+        <div className="stat stat--slim" style={{ background: "var(--color-ink)", color: "#fff" }}>
+          <strong className="figure">2+</strong>
+          years in production engineering
+        </div>
+      </Reveal>
+    </>
+  );
+}
+
+/* ============================================================
+   What I Build — one oversized line per area, on the violet field
+   ============================================================ */
+const BUILD_AREAS: { verb: string; noun: string; art: ObjName; text: string; tags: string[] }[] = [
+  {
+    verb: "Build",
+    noun: "the backend",
+    art: "database",
+    text: "Services and APIs that stay quick under load and simple to operate.",
+    tags: [".NET", "REST APIs", "Performance", "Service design"],
+  },
+  {
+    verb: "Run",
+    noun: "the cloud",
+    art: "cloud",
+    text: "Infrastructure and pipelines that get a change out without drama.",
+    tags: ["Azure", "AWS", "CI/CD", "Serverless"],
+  },
+  {
+    verb: "Ship",
+    noun: "the interface",
+    art: "cursor",
+    text: "The interfaces people actually use, typed end to end.",
+    tags: ["React", "TypeScript", "Enterprise interfaces"],
+  },
+];
+
+function Act({ a }: { a: (typeof BUILD_AREAS)[number] }) {
+  const ref = useRef<HTMLLIElement>(null);
+  useScrollVar(ref, 1, 0);
+  return (
+    <li ref={ref} className="act">
+      <Obj name={a.art} className="act-art" />
+      <h3 className="act-line">
+        <span>{a.verb}</span> <b>{a.noun}</b>
+      </h3>
+      <div className="act-text">
+        <p className="body-lg">{a.text}</p>
+        <ul className="chips">
+          {a.tags.map((t) => (
+            <li key={t}>{t}</li>
+          ))}
+        </ul>
+      </div>
+    </li>
+  );
+}
 
 export function WhatIBuild() {
   return (
-    <Reveal>
-      <div style={{ marginBottom: 32 }}>
-        <div className="eyebrow" style={{ marginBottom: 14 }}>
-          What I build
-        </div>
-        <h3 className="display-lg" style={{ maxWidth: 720 }}>
-          Across the stack, on purpose.
-        </h3>
-      </div>
-
-      <div
-        style={{
-          display: "grid",
-          gap: 1,
-          gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-          background: "var(--color-hairline)",
-          border: "1px solid var(--color-hairline)",
-          borderRadius: 20,
-          overflow: "hidden",
-          marginBottom: 24,
-        }}
-      >
-        {BUILD_AREAS.map((g, i) => (
-          <div key={i} style={{ background: "var(--color-canvas)", padding: 28 }}>
-            <div className="caption text-muted" style={{ marginBottom: 18 }}>
-              {g.title}
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-              {g.tags.map((t) => (
-                <span key={t} className="tag">
-                  {t}
-                </span>
-              ))}
-            </div>
-          </div>
+    <section className="acts" data-field="violet">
+      <h2 className="display-xl duo center">
+        <b>Across the stack,</b>
+        <span>on purpose</span>
+      </h2>
+      <ul>
+        {BUILD_AREAS.map((a) => (
+          <Act key={a.noun} a={a} />
         ))}
-      </div>
-
-      <p className="body-lg text-muted" style={{ maxWidth: 620 }}>
-        I build across the stack — from backend services and cloud infrastructure to the
-        interfaces people actually use.
-      </p>
-    </Reveal>
+      </ul>
+    </section>
   );
 }
 
@@ -207,18 +217,22 @@ export function WhatIBuild() {
 const SKILL_GROUPS = [
   {
     title: "Core Engineering",
+    gradient: "var(--spot-4)",
     tags: ["C#", ".NET / ASP.NET Core", "REST APIs", "React", "TypeScript", "SQL"],
   },
   {
     title: "Cloud & Delivery",
+    gradient: "var(--spot-5)",
     tags: ["Azure", "Azure Functions", "App Service", "GitLab CI/CD"],
   },
   {
     title: "Engineering Practices",
+    gradient: "var(--spot-3)",
     tags: ["API Design", "TDD", "Microservices", "Code Review", "Agile / Scrum"],
   },
   {
     title: "Familiar",
+    gradient: "var(--spot-2)",
     tags: ["Vue.js", "Bash", "Entity Framework"],
   },
 ];
@@ -231,75 +245,38 @@ const LEARNING_GROUPS = [
 
 export function Skills() {
   return (
-    <Reveal>
-      <div style={{ marginBottom: 32 }}>
-        <div className="eyebrow" style={{ marginBottom: 14 }}>
-          Skills
-        </div>
-        <h3 className="display-lg" style={{ maxWidth: 720 }}>
-          What&apos;s in the toolbox.
-        </h3>
-      </div>
-
-      <div
-        style={{
-          display: "grid",
-          gap: 1,
-          gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
-          background: "var(--color-hairline)",
-          border: "1px solid var(--color-hairline)",
-          borderRadius: 20,
-          overflow: "hidden",
-        }}
-      >
-        {SKILL_GROUPS.map((g, i) => (
-          <div key={i} style={{ background: "var(--color-canvas)", padding: 28 }}>
-            <div className="caption text-muted" style={{ marginBottom: 18 }}>
-              {g.title}
-            </div>
-            <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+    <>
+      <Reveal>
+        <h2 className="display-xl duo" style={{ marginBottom: "clamp(28px, 4vw, 56px)" }}>
+          <b>What&apos;s in</b>
+          <span>the toolbox</span>
+        </h2>
+      </Reveal>
+      <Reveal className="bento bento--zigzag">
+        {SKILL_GROUPS.map((g) => (
+          <div key={g.title} className="kit" style={{ background: g.gradient }}>
+            <ul className="blocks">
               {g.tags.map((t) => (
-                <span key={t} className="tag">
-                  {t}
-                </span>
+                <li key={t}>{t}</li>
               ))}
-            </div>
+            </ul>
+            <h3 className="display-md">{g.title}</h3>
           </div>
         ))}
-      </div>
-
-      <div style={{ marginTop: 48 }}>
-        <div className="caption text-muted" style={{ marginBottom: 14, paddingLeft: 4 }}>
-          Currently exploring
-        </div>
-        <div
-          style={{
-            display: "grid",
-            gap: 1,
-            gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-            background: "var(--color-hairline)",
-            border: "1px solid var(--color-hairline)",
-            borderRadius: 20,
-            overflow: "hidden",
-          }}
-        >
-          {LEARNING_GROUPS.map((g, i) => (
-            <div key={i} style={{ background: "var(--color-canvas)", padding: 28 }}>
-              <div className="caption text-muted" style={{ marginBottom: 18 }}>
-                {g.title}
-              </div>
-              <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                {g.tags.map((t) => (
-                  <span key={t} className="tag">
-                    {t}
-                  </span>
-                ))}
-              </div>
+        <div className="card learning">
+          <h3 className="display-md duo">
+            <b>Currently</b>
+            <span>exploring</span>
+          </h3>
+          {LEARNING_GROUPS.map((g) => (
+            <div key={g.title}>
+              <div className="body-sm">{g.title}</div>
+              <div className="body text-muted">{g.tags.join(", ")}</div>
             </div>
           ))}
         </div>
-      </div>
-    </Reveal>
+      </Reveal>
+    </>
   );
 }
 
@@ -325,6 +302,7 @@ const RECOGNITIONS = [
 
 const CERTIFICATIONS = [
   {
+    icon: "☁️",
     title: "Microsoft Certified: Azure Fundamentals",
     issuer: "Microsoft",
     year: "2024",
@@ -332,221 +310,28 @@ const CERTIFICATIONS = [
   },
 ];
 
-function RecognitionCard({
-  title,
-  issuer,
-  year,
-  gradient,
-  icon,
-}: {
-  title: string;
-  issuer: string;
-  year: string;
-  gradient: string;
-  icon?: string;
-}) {
-  return (
-    <div
-      className="card"
-      style={{ padding: 24, background: "var(--color-surface-1)", position: "relative", overflow: "hidden" }}
-    >
-      <div
-        style={{
-          width: 56,
-          height: 56,
-          borderRadius: 16,
-          background: gradient,
-          marginBottom: 28,
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          fontSize: 22,
-          boxShadow: "inset 0 0.5px 0 rgba(255,255,255,0.20), 0 8px 24px rgba(0,0,0,0.4)",
-        }}
-      >
-        {icon}
-      </div>
-      <div
-        className="display-md"
-        style={{ marginBottom: 8, fontSize: 22, lineHeight: 1.2, letterSpacing: "-0.8px" }}
-      >
-        {title}
-      </div>
-      <div className="body-sm text-muted">
-        {issuer} · {year}
-      </div>
-    </div>
-  );
-}
-
 export function Recognition() {
   return (
-    <Reveal>
-      <div style={{ marginBottom: 32 }}>
-        <div className="eyebrow" style={{ marginBottom: 14 }}>
-          Recognition &amp; certifications
-        </div>
-        <h3 className="display-lg" style={{ maxWidth: 720 }}>
-          Receipts.
-        </h3>
-      </div>
-
-      <div style={{ marginBottom: 40 }}>
-        <div className="caption text-muted" style={{ marginBottom: 18 }}>
-          Recognition
-        </div>
-        <div
-          style={{
-            display: "grid",
-            gap: 20,
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          }}
-        >
-          {RECOGNITIONS.map((c, i) => (
-            <RecognitionCard key={i} {...c} />
-          ))}
-        </div>
-      </div>
-
-      <div>
-        <div className="caption text-muted" style={{ marginBottom: 18 }}>
-          Certification
-        </div>
-        <div
-          style={{
-            display: "grid",
-            gap: 20,
-            gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
-          }}
-        >
-          {CERTIFICATIONS.map((c, i) => (
-            <RecognitionCard key={i} {...c} />
-          ))}
-        </div>
-      </div>
-    </Reveal>
-  );
-}
-
-/* ============================================================
-   Collaborate
-   ============================================================ */
-const LOOKING_FOR = [
-  {
-    kind: "OSS contributions",
-    desc: "Looking to contribute to .NET, React, and developer-tools repos. PRs > issues.",
-  },
-  {
-    kind: "Side projects",
-    desc: "Especially anything in AI, dev tools, or cloud cost optimization.",
-  },
-  {
-    kind: "Pair on something",
-    desc: "If you're stuck on a tricky perf problem in .NET or a gnarly React state bug — I'll show up.",
-  },
-];
-
-export function Collaborate() {
-  return (
-    <Reveal>
-      <div
-        className="card"
-        style={{
-          padding: 0,
-          background: "var(--color-surface-1)",
-          borderRadius: 30,
-          overflow: "hidden",
-          position: "relative",
-        }}
-      >
-        <div
-          style={{
-            position: "absolute",
-            top: -120,
-            right: -120,
-            width: 420,
-            height: 420,
-            background: "var(--spot-1)",
-            borderRadius: "50%",
-            filter: "blur(80px)",
-            opacity: 0.55,
-            pointerEvents: "none",
-          }}
-        />
-        <div
-          style={{
-            position: "relative",
-            padding: 40,
-            display: "grid",
-            gridTemplateColumns: "1fr",
-            gap: 40,
-          }}
-        >
-          <div>
-            <div className="eyebrow" style={{ marginBottom: 14 }}>
-              <span className="dot" />
-              <span>Open to collaborate</span>
+    <>
+      <Reveal>
+        <h2 className="display-lg duo" style={{ marginBottom: "clamp(24px, 3vw, 44px)" }}>
+          <b>Receipts</b>
+          <span>recognition and certifications</span>
+        </h2>
+      </Reveal>
+      <Reveal className="receipts">
+        {[...RECOGNITIONS, ...CERTIFICATIONS].map((c) => (
+          <div key={c.title} className="card">
+            <div className="receipt-icon" style={{ background: c.gradient }} aria-hidden="true">
+              {c.icon}
             </div>
-            <h3 className="display-lg" style={{ maxWidth: 760 }}>
-              Working on something interesting?{" "}
-              <span style={{ color: "var(--color-ink-muted)" }}>
-                Let&apos;s build it together.
-              </span>
-            </h3>
-            <p className="body-lg text-muted" style={{ maxWidth: 560, marginTop: 18 }}>
-              Day-job is full-time at UBS — but evenings and weekends are open for OSS,
-              side-projects, and the occasional 2 AM debug call.
+            <h3 className="display-md">{c.title}</h3>
+            <p className="body-sm text-muted">
+              {c.issuer} · {c.year}
             </p>
           </div>
-
-          <div
-            style={{
-              display: "grid",
-              gap: 1,
-              gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))",
-              background: "var(--color-hairline-soft)",
-              border: "1px solid var(--color-hairline-soft)",
-              borderRadius: 20,
-              overflow: "hidden",
-            }}
-          >
-            {LOOKING_FOR.map((l, i) => (
-              <div key={i} style={{ background: "var(--color-surface-1)", padding: 24 }}>
-                <div
-                  className="display-md"
-                  style={{ fontSize: 20, lineHeight: 1.2, letterSpacing: "-0.7px", marginBottom: 8 }}
-                >
-                  {l.kind}
-                </div>
-                <div className="body-sm text-muted">{l.desc}</div>
-              </div>
-            ))}
-          </div>
-
-          <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
-            <Magnetic>
-              <a
-                href="mailto:bhanutejach9@gmail.com"
-                className="btn btn--primary"
-                data-cursor="email me"
-              >
-                bhanutejach9@gmail.com →
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <a
-                href="https://github.com/bhanuteja917"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--secondary"
-                data-cursor="github"
-              >
-                GitHub
-              </a>
-            </Magnetic>
-          </div>
-        </div>
-      </div>
-    </Reveal>
+        ))}
+      </Reveal>
+    </>
   );
 }

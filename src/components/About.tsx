@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import { Reveal } from "@/components/Cursor";
 
 /* ============================================================
@@ -13,24 +14,22 @@ export function About() {
         style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "start" }}
       >
         <div>
-          <div className="eyebrow" style={{ marginBottom: 14 }}>
-            About
-          </div>
-          <h2 className="display-xl">Hi, I&apos;m Bhanu.</h2>
+          <h2 className="display-xl duo">
+            <b>Hi, I&apos;m</b>
+            <span>Bhanu.</span>
+          </h2>
         </div>
-        <div style={{ paddingTop: 40 }}>
+        <div style={{ paddingTop: 10 }}>
           <p className="body-lg" style={{ marginBottom: 20, color: "var(--color-ink)" }}>
             I&apos;m a software engineer based in Pune. By day I build cloud platforms at UBS
             — APIs in{" "}
-            <span style={{ color: "var(--color-accent-blue)" }}>.NET</span>, dashboards in{" "}
-            <span style={{ color: "var(--color-accent-blue)" }}>React</span>, the wiring in
+            <span style={{ color: "var(--color-accent)" }}>.NET</span>, dashboards in{" "}
+            <span style={{ color: "var(--color-accent)" }}>React</span>, the wiring in
             between. By night I&apos;m usually deep in something AI-related, or watching anime, or
             losing badly at badminton.
           </p>
           <p className="body-lg text-muted" style={{ marginBottom: 20 }}>
-            I think good software is mostly about taste and patience — caring enough to chase the
-            30% perf win, then caring enough to make the loading state feel right. I like the boring
-            parts (CI, types, error handling) as much as the fun ones.
+            I like the boring parts (CI, types, error handling) as much as the fun ones.
           </p>
           <p className="body-lg text-muted">
             Before UBS I studied CS at Shiv Nadar University. Before that I was the kid who stayed
@@ -49,78 +48,67 @@ export function About() {
 }
 
 /* ============================================================
-   How I Build
+   How I Build — answers as a chat
    ============================================================ */
-const PRINCIPLES = [
-  { k: "Small PRs", v: "Easier to review, easier to revert, easier to reason about." },
-  { k: "Tests", v: "When they earn their keep — confidence at the boundaries, not coverage for its own sake." },
-  { k: "Comments", v: "Why, not what. The code already says what." },
+const QUESTIONS = [
+  {
+    q: "What's your philosophy in one line?",
+    a: "Ship the small thing this week. Make it good enough that the next one wants to exist.",
+  },
+  {
+    q: "How big are your PRs?",
+    a: "Small. Easier to review, easier to revert, easier to reason about.",
+  },
+  {
+    q: "Do you write tests?",
+    a: "When they earn their keep — confidence at the boundaries, not coverage for its own sake.",
+  },
+  { q: "What goes in a comment?", a: "Why, not what. The code already says what." },
+  {
+    q: "Are you open to collaborating?",
+    a: "Day-job is full-time at UBS, but evenings and weekends are open for side-projects, especially anything in AI, dev tools or cloud cost optimization. Same for OSS: .NET, React and developer-tools repos. PRs > issues.",
+  },
+  {
+    q: "Can you pair on a nasty bug?",
+    a: "If you're stuck on a tricky perf problem in .NET or a gnarly React state bug, I'll show up. Occasional 2 AM debug calls included.",
+  },
 ];
 
 export function HowIBuild() {
+  const [open, setOpen] = useState<number | null>(0);
+
   return (
     <Reveal>
-      <div style={{ marginBottom: 32 }}>
-        <div className="eyebrow" style={{ marginBottom: 14 }}>
-          How I build
-        </div>
-        <h3 className="display-lg" style={{ maxWidth: 720 }}>
-          A few things I hold to.
-        </h3>
-      </div>
-
-      <div
-        className="how-grid"
-        style={{ display: "grid", gridTemplateColumns: "1.4fr 1fr", gap: 20 }}
-      >
-        <div className="card" style={{ padding: 30, display: "grid", gap: 20 }}>
-          {PRINCIPLES.map((p, i) => (
-            <div key={i}>
-              <div
-                className="display-md"
-                style={{ fontSize: 20, lineHeight: 1.2, letterSpacing: "-0.7px", marginBottom: 6 }}
+      <h2 className="display-xl duo center">
+        <b>Ask me</b>
+        <span>how I build</span>
+      </h2>
+      <div className="chat">
+        {QUESTIONS.map((x, i) => {
+          const on = open === i;
+          return (
+            <div key={x.q} className={`qa ${on ? "is-open" : ""}`}>
+              <button
+                type="button"
+                aria-expanded={on}
+                aria-controls={`qa-${i}`}
+                onClick={() => setOpen(on ? null : i)}
               >
-                {p.k}
+                {x.q}
+                <i aria-hidden="true" />
+              </button>
+              <div id={`qa-${i}`} className="qa-answer" inert={!on}>
+                <div>
+                  <p>
+                    <i aria-hidden="true">b</i>
+                    <span>{x.a}</span>
+                  </p>
+                </div>
               </div>
-              <div className="body-sm text-muted">{p.v}</div>
             </div>
-          ))}
-        </div>
-
-        <div
-          className="card"
-          style={{
-            padding: 30,
-            background: "var(--spot-1)",
-            color: "#fff",
-            position: "relative",
-            overflow: "hidden",
-            borderRadius: 30,
-            boxShadow: "inset 0 0.5px 0 rgba(255,255,255,0.20), 0 16px 40px rgba(0,0,0,0.4)",
-          }}
-        >
-          <div className="caption" style={{ color: "rgba(255,255,255,0.75)", marginBottom: 14 }}>
-            One-line philosophy
-          </div>
-          <div
-            style={{
-              fontFamily: "var(--font-display)",
-              fontWeight: 500,
-              fontSize: 32,
-              lineHeight: 1.05,
-              letterSpacing: "-1.4px",
-              color: "#fff",
-            }}
-          >
-            Ship the small thing this week. Make it good enough that the next one wants to exist.
-          </div>
-        </div>
+          );
+        })}
       </div>
-      <style>{`
-        @media (max-width: 820px) {
-          .how-grid { grid-template-columns: 1fr !important; }
-        }
-      `}</style>
     </Reveal>
   );
 }
@@ -173,7 +161,10 @@ export function Now() {
             <span className="dot" />
             <span>Now · updated this week</span>
           </div>
-          <h2 className="display-xl">What I&apos;m into right now.</h2>
+          <h2 className="display-xl duo">
+            <b>What I&apos;m into</b>
+            <span>right now</span>
+          </h2>
         </div>
         <div className="caption text-muted">May 2026</div>
       </div>
@@ -209,15 +200,13 @@ export function Now() {
                     height: 48,
                     borderRadius: 14,
                     background: it.gradient,
-                    boxShadow:
-                      "inset 0 0.5px 0 rgba(255,255,255,0.20), 0 8px 20px rgba(0,0,0,0.4)",
-                  }}
+                                      }}
                 />
               </div>
               <div>
                 <div
                   className="display-md"
-                  style={{ fontSize: 24, lineHeight: 1.15, letterSpacing: "-1px", marginBottom: 8 }}
+                  style={{ marginBottom: 8 }}
                 >
                   {it.title}
                 </div>
@@ -256,10 +245,10 @@ export function StackList() {
         style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 60, alignItems: "start" }}
       >
         <div>
-          <div className="eyebrow" style={{ marginBottom: 14 }}>
-            Stack &amp; setup
-          </div>
-          <h2 className="display-xl">The boring details.</h2>
+          <h2 className="display-xl duo">
+            <b>The boring</b>
+            <span>details</span>
+          </h2>
           <p className="body-lg text-muted" style={{ maxWidth: 420, marginTop: 20 }}>
             Tools matter less than habits. But here are the ones I keep coming back to.
           </p>
@@ -267,7 +256,7 @@ export function StackList() {
         <div
           style={{
             background: "var(--color-surface-1)",
-            borderRadius: 20,
+            borderRadius: "var(--radius-xxl)",
             overflow: "hidden",
           }}
         >
@@ -276,7 +265,7 @@ export function StackList() {
               key={i}
               style={{
                 display: "grid",
-                gridTemplateColumns: "180px 1fr",
+                gridTemplateColumns: "minmax(96px, 180px) 1fr",
                 padding: "18px 24px",
                 borderBottom:
                   i < STACK_LINES.length - 1 ? "1px solid var(--color-hairline-soft)" : "none",

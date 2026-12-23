@@ -1,183 +1,110 @@
 "use client";
 
-import { useEffect, useRef } from "react";
-import { Magnetic } from "@/components/Cursor";
+import { useRef, type CSSProperties } from "react";
+import { Magnetic, useScrollVar } from "@/components/Cursor";
+import { Obj, type ObjName } from "@/components/Objects";
 import { RESUME_URL } from "@/lib/constants";
 
-const HEADLINE = "Software Engineer building cloud platforms, backend systems and production-grade applications.";
 const SUBHEAD =
   "Software Engineer at UBS working across .NET, React and Azure, with a focus on backend services, cloud platforms and data-driven enterprise applications.";
-const PERSONALITY_LINE = "Designing and building software, mostly at the edges.";
 
-const STATUS_ITEMS = [
-  { label: "Experience", value: "2+ years", sub: "production engineering" },
-  { label: "Stack", value: ".NET · React", sub: "Azure · AWS" },
-  { label: "Focus", value: "Backend · Cloud · UI", sub: "APIs, platforms, enterprise interfaces" },
-  { label: "Impact", value: "30%", sub: "API performance improvement" },
-  { label: "Impact", value: "$60K", sub: "est. annual cloud-cost savings flagged" },
-  { label: "Recognition", value: "Top 300", sub: "of 10,000+ · AWS AIdeas" },
-];
-
-const ELSEWHERE = [
-  { k: "GitHub", href: "https://github.com/bhanuteja917" },
-  { k: "LinkedIn", href: "https://www.linkedin.com/in/bhanuteja917/" },
-  { k: "Email", href: "mailto:bhanutejach9@gmail.com" },
+// x/y/w are % of the card; depth is how far the object drifts as you scroll.
+const FLOATS: { name: ObjName; x: number; y: number; w: number; depth: number; turn: number }[] = [
+  { name: "cloud", x: 6, y: 19, w: 20, depth: -60, turn: -6 },
+  { name: "database", x: 27, y: 33, w: 9, depth: -150, turn: 8 },
+  { name: "terminal", x: 62, y: 27, w: 13, depth: -120, turn: 4 },
+  { name: "cursor", x: 82, y: 12, w: 11, depth: -40, turn: 10 },
 ];
 
 export function Hero() {
-  const ref = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const root = ref.current;
-    if (!root) return;
-    const chars = root.querySelectorAll<HTMLElement>(".char");
-    chars.forEach((c, i) => {
-      setTimeout(() => c.classList.add("in"), 200 + i * 10);
-    });
-  }, []);
-
-  const words = HEADLINE.split(" ");
+  const ref = useRef<HTMLElement>(null);
+  useScrollVar(ref, 0, 0);
 
   return (
-    <section id="top" style={{ paddingTop: 140, paddingBottom: 80, position: "relative" }}>
+    <section id="top" ref={ref} className="hero">
       <div className="container">
-        <div ref={ref}>
-          <div className="eyebrow" style={{ marginBottom: 28 }}>
-            <span className="dot" />
-            <span>Pune · Open to Backend / Full-Stack Engineering roles</span>
-          </div>
-
-          <h1
-            className="display-xxl"
-            style={{
-              color: "var(--color-ink)",
-              maxWidth: 1080,
-              margin: 0,
-              fontFamily: "var(--font-display)",
-            }}
-          >
-            {words.flatMap((w, wi) => {
-              // Split after each hyphen so long compound words (e.g.
-              // "production-grade") get a real wrap opportunity on narrow
-              // screens instead of overflowing or breaking mid-syllable.
-              const segments = w.split(/(?<=-)/);
-              return segments.map((seg, si) => (
-                <span
-                  key={`${wi}-${si}`}
-                  style={{
-                    display: "inline-block",
-                    overflowWrap: "break-word",
-                    maxWidth: "100%",
-                    marginRight: si === segments.length - 1 ? "0.28em" : 0,
-                  }}
-                >
-                  {Array.from(seg).map((ch, ci) => (
-                    <span key={ci} className="char">
-                      {ch}
-                    </span>
-                  ))}
-                </span>
-              ));
-            })}
-          </h1>
-
-          <p
-            className="body-lg text-muted"
-            style={{ maxWidth: 580, marginTop: 28, marginBottom: 10 }}
-          >
-            {SUBHEAD}
-          </p>
-
-          <p className="body text-muted" style={{ maxWidth: 560, marginBottom: 36 }}>
-            {PERSONALITY_LINE}
-          </p>
-
-          <div style={{ display: "flex", gap: 10, alignItems: "center", flexWrap: "wrap" }}>
-            <Magnetic>
-              <a href="#work" className="btn btn--primary" data-cursor="view work">
-                View Work
-                <span>→</span>
-              </a>
-            </Magnetic>
-            <Magnetic>
-              <a
-                href={RESUME_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="btn btn--secondary"
-                data-cursor="résumé"
-              >
-                Download Résumé
-              </a>
-            </Magnetic>
-          </div>
-
-          <div
-            style={{
-              display: "flex",
-              gap: 14,
-              alignItems: "center",
-              flexWrap: "wrap",
-              marginTop: 24,
-            }}
-          >
-            {ELSEWHERE.map((l, i) => (
-              <span key={l.k} style={{ display: "inline-flex", alignItems: "center", gap: 14 }}>
-                <a
-                  href={l.href}
-                  target={l.href.startsWith("http") ? "_blank" : undefined}
-                  rel="noopener noreferrer"
-                  className="caption text-muted"
-                  style={{ textDecoration: "none" }}
-                >
-                  {l.k}
-                </a>
-                {i < ELSEWHERE.length - 1 && (
-                  <span className="caption text-muted" aria-hidden="true">
-                    ·
-                  </span>
-                )}
-              </span>
+        <div className="hero-card">
+          <div className="hero-art" aria-hidden="true">
+            <Obj name="braces" className="hero-braces" priority />
+            {FLOATS.map((f) => (
+              <Obj
+                key={f.name}
+                name={f.name}
+                priority
+                className={`hero-float hero-float--${f.name}`}
+                style={
+                  {
+                    left: `${f.x}%`,
+                    top: `${f.y}%`,
+                    width: `${f.w}%`,
+                    "--depth": `${f.depth}px`,
+                    "--turn": `${f.turn}deg`,
+                  } as CSSProperties
+                }
+              />
             ))}
+            <div className="ribs hero-ribs" />
           </div>
-        </div>
 
-        {/* Status row */}
-        <div
-          style={{
-            marginTop: 80,
-            display: "grid",
-            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
-            gap: 1,
-            background: "var(--color-hairline)",
-            border: "1px solid var(--color-hairline)",
-            borderRadius: 20,
-            overflow: "hidden",
-          }}
-        >
-          {STATUS_ITEMS.map((s, i) => (
-            <div key={i} style={{ background: "var(--color-canvas)", padding: 20 }}>
-              <div className="eyebrow" style={{ marginBottom: 10 }}>
-                {s.label}
-              </div>
-              <div
-                style={{
-                  fontFamily: "var(--font-display)",
-                  fontWeight: 500,
-                  fontSize: 22,
-                  letterSpacing: "-0.8px",
-                  color: "var(--color-ink)",
-                }}
-              >
-                {s.value}
-              </div>
-              <div className="body-sm text-muted" style={{ marginTop: 4 }}>
-                {s.sub}
-              </div>
+          <div className="hero-copy">
+            <h1 className="display-xxl duo">
+              <b>Software engineer</b>
+              <span>building cloud platforms</span>
+            </h1>
+            <p className="body-lg">{SUBHEAD}</p>
+            <div className="row">
+              <Magnetic>
+                <a href="#work" className="btn btn--big btn--white" data-cursor="view work">
+                  View work
+                </a>
+              </Magnetic>
+              <Magnetic>
+                <a
+                  href={RESUME_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn--big btn--glass"
+                  data-cursor="résumé"
+                >
+                  Download résumé
+                </a>
+              </Magnetic>
             </div>
-          ))}
+          </div>
+          <div className="hero-status">
+            <span className="dot" />
+            Pune · Open to Backend / Full-Stack Engineering roles
+          </div>
         </div>
       </div>
+    </section>
+  );
+}
+
+/* ============================================================
+   Statement — words darken as you scroll through them
+   ============================================================ */
+const STATEMENT: (string | { obj: ObjName })[] = [
+  ..."I think good software is mostly about taste and patience —".split(" "),
+  { obj: "cursor" },
+  ..."caring enough to chase the 30% perf win".split(" "),
+  { obj: "terminal" },
+  ..."then caring enough to make the loading state feel right.".split(" "),
+];
+
+export function Statement() {
+  const ref = useRef<HTMLParagraphElement>(null);
+  useScrollVar(ref, 0.8, 0.55);
+
+  return (
+    <section className="container statement">
+      <p ref={ref} style={{ "--n": STATEMENT.length } as CSSProperties}>
+        {STATEMENT.map((w, i) => (
+          <span key={i} style={{ "--i": i } as CSSProperties}>
+            {typeof w === "string" ? w : <Obj name={w.obj} />}{" "}
+          </span>
+        ))}
+      </p>
     </section>
   );
 }
